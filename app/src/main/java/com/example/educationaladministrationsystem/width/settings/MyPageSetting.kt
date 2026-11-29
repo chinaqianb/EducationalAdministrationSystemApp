@@ -1,10 +1,6 @@
 package com.example.educationaladministrationsystem.width.settings
 
-import android.content.ComponentName
-import android.content.Context
-import android.content.Intent
 import android.net.Uri
-import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -23,7 +19,6 @@ import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.educationaladministrationsystem.processLogic.settings.SettingsViewModel
-import java.util.*
 import com.composables.icons.lucide.R.drawable as Lucide
 
 
@@ -66,7 +61,8 @@ class MyPageSetting {
         Settings().RenderSettingBoxItem("个人设置", content = {
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,verticalAlignment = Alignment.CenterVertically){
                 Text("更改个人头像")
-                IconButton(onClick = {onChoose()}){
+                TextButton(onClick = {onChoose()}){
+                    Text("选择图片")
                     Icon(imageVector = ImageVector.vectorResource(Lucide.lucide_ic_images), contentDescription = "选择图片")
                 }
             }

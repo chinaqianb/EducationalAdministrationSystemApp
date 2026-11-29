@@ -397,6 +397,12 @@ class SettingsViewModel(application: Application): AndroidViewModel(application)
         fun setHasClock(){
             _hasClock.value=isClockExist(application.applicationContext)
         }
+        fun checkAndCancelClock(value: Boolean){
+            val context=application.applicationContext
+            if (!value&&isClockExist(context)){
+                cancelClock(context)
+            }
+        }
         fun setGetListNum(value: String){
             _getListNum.value=value
             saveSettings()

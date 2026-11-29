@@ -192,7 +192,7 @@ class ClassTableSetting {
                     value ->
                     if (!value)viewModel.setIsOnClock(false)
                     viewModel.setIsOnNotice(value && viewModel.checkAndOpenPermission(permission){})
-
+                    viewModel.checkAndCancelClock(value)
                 })
 
             }
@@ -206,6 +206,7 @@ class ClassTableSetting {
                 Switch(checked = isOnClock, onCheckedChange = {
                     value->
                     viewModel.setIsOnClock( value && isOnNotice &&viewModel.checkHasClockAndOpenPermission(context))
+                    viewModel.checkAndCancelClock(value)
                 })
             }
 
