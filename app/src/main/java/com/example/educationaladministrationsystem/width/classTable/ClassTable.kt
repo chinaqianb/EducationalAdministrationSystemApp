@@ -169,14 +169,19 @@ class ClassTable {
                 //每一行
                 items(map.size){
                     line->
-                    Row(modifier = Modifier.height(60.dp)){
+                    Row(modifier = Modifier.fillMaxWidth().height(60.dp),verticalAlignment = Alignment.CenterVertically){
                         repeat(map[line].size){
                             index->
-                            //每一个元素
-                            ClassTableItem(map[line][index]) {
-                                if (map[line][index].name.isNotEmpty()) {
-                                    data[indexZ]?.first { it.kcmc == map[line][index].name }
-                                        ?.let { onOpen(it) }
+                            Box(modifier = Modifier
+                                .weight(1f)       // 关键2：每列等分
+                                .fillMaxHeight(),
+                                contentAlignment = Alignment.Center) {
+                                //每一个元素
+                                ClassTableItem(map[line][index]) {
+                                    if (map[line][index].name.isNotEmpty()) {
+                                        data[indexZ]?.first { it.kcmc == map[line][index].name }
+                                            ?.let { onOpen(it) }
+                                    }
                                 }
                             }
 
@@ -223,10 +228,11 @@ class ClassTable {
 
             .padding(horizontal = 2.dp)//外边距
             .shadow(elevation = 4.dp, shape = RoundedCornerShape(5.dp),clip = false, ambientColor = Color.Black.copy(alpha = 0.1f), spotColor = Color.Black.copy(alpha = 0.1f))
-            .size(width = 39.dp, height = 90.dp)
-            .clip(RoundedCornerShape(4.dp))
+            .height(90.dp)
+            .fillMaxWidth()
+//            .clip(RoundedCornerShape(4.dp))
             .background(MaterialTheme.colorScheme.surface)
-            .border(width = 0.8.dp, color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f), shape = RoundedCornerShape(12.dp))
+            .border(width = 0.8.dp, color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f))
             .padding(1.dp)//内边距
     }
     @OptIn(ExperimentalMaterial3Api::class)
