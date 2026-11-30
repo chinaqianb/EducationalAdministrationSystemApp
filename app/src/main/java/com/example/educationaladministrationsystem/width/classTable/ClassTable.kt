@@ -100,7 +100,8 @@ class ClassTable {
         }
 
     }
-    data class ShowClassTable(var name: String,var info: String,val isClassElement: Boolean=true)
+    data class ShowClassTable(var name: String,var info: String,val isClassElement: Boolean=true,var index: ClassTableIndex= ClassTableIndex("",""))
+    data class ClassTableIndex(var jie: String,var week: String)
     @Composable
     private fun MyClassTable(viewModel: ClassTableViewModel,
                              data: Map<String, List<KbItem>>,
@@ -160,6 +161,7 @@ class ClassTable {
                 val second: Int = e.xqj.toInt()
                 map[one][second].name=e.kcmc?:""
                 map[one][second].info=e.cdmc?:""
+                map[one][second].index= ClassTableIndex(e.jcs,e.xqj)
             }
         }
         val weekMap=backWeekData[indexZ]?:emptyList()
@@ -173,13 +175,13 @@ class ClassTable {
                         repeat(map[line].size){
                             index->
                             Box(modifier = Modifier
-                                .weight(1f)       // 关键2：每列等分
+                                .weight(1f)
                                 .fillMaxHeight(),
                                 contentAlignment = Alignment.Center) {
                                 //每一个元素
                                 ClassTableItem(map[line][index]) {
                                     if (map[line][index].name.isNotEmpty()) {
-                                        data[indexZ]?.first { it.kcmc == map[line][index].name }
+                                        data[indexZ]?.first { it.jcs==map[line][index].index.jie&&it.xqj==map[line][index].index.week }
                                             ?.let { onOpen(it) }
                                     }
                                 }

@@ -74,4 +74,7 @@ class ClassTableViewModel(application: Application) : AndroidViewModel(applicati
         _allWeek.value=some.getOrDefault("week_num","")
         return list
     }
+    private fun checkIsNowWeek(){
+        TODO()
+    }
 }
