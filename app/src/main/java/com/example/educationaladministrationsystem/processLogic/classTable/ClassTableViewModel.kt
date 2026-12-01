@@ -1,7 +1,6 @@
 package com.example.educationaladministrationsystem.processLogic.classTable
 
 import android.app.Application
-import android.util.Log
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.application
 import androidx.lifecycle.viewModelScope
@@ -66,15 +65,22 @@ class ClassTableViewModel(application: Application) : AndroidViewModel(applicati
         val list=dataSave.readClassData()
         _backWeekData.value= ClassTableClock.getClassTableWeekDateFromData(application.applicationContext)
         val some=dataSave.read(dataSave.CLASS_TABLE_SETTING)
-        Log.d("classTableViewModel", "some=$some")
         _nowWeek.value=some.getOrDefault("now_week","")
         if (_nowWeek.value.isNotEmpty()){
             _index.value=_nowWeek.value.toInt()
         }
         _allWeek.value=some.getOrDefault("week_num","")
+        checkAndSaveNowWeek()
         return list
     }
-    private fun checkIsNowWeek(){
-        TODO()
+    private suspend fun checkAndSaveNowWeek(){
+        val dataSave=DataSave(application.applicationContext)
+        val response=dataSave.readClassTermData()
+        if (response.isEmpty())return
+        val nowWeek= ClassTableClock.getNowWeekByList(response)
+        val allWeek=response.size
+        if (_nowWeek.value.isNotEmpty()&&_nowWeek.value!=nowWeek){
+            _nowWeek.value=nowWeek
+        }
     }
 }

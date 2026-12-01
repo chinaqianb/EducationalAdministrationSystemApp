@@ -200,7 +200,8 @@ object ClassTableClock {
             Log.d("ClassTableViewModel","cookies is empty")
             return ErrorInfo(true,"cookies是空的")
         }
-        val firstData=getTermData()
+        val dataSave = DataSave(context)
+        val firstData=getTermData(dataSave)
 //        Log.d("ClassTableViewModel","获取第一份数据:${firstData}")
         if (firstData.xnm.isEmpty()||firstData.xqm.isEmpty()||firstData.nowWeek.isEmpty()){
             Log.d("ClassTableViewModel","first data is empty")
@@ -210,7 +211,6 @@ object ClassTableClock {
         val backWeekDate=mutableMapOf<String, List<RqazcItem>>()
         var weekStart =""
         var weekEnd =""
-         val dataSave = DataSave(context)
          val old =dataSave.read(dataSave.CLASS_TABLE_SETTING)
         getNeedWeek(firstData.nowWeek,firstData.weekNum,old["get_list_num"]?.toInt()?:1).forEach { e->
             val response= ClassTableApi.service.getClassTable(firstData.xnm,firstData.xqm,e)
@@ -243,7 +243,7 @@ object ClassTableClock {
 
         return list
     }
-    private suspend fun getTermData():GetClassTableListData{
+    private suspend fun getTermData(dataSave: DataSave):GetClassTableListData{
         val nowTerm=getNowTerm()
         if (!nowTerm.isNowTerm){
             Log.d("Clock","未找到现在学期")
@@ -253,9 +253,11 @@ object ClassTableClock {
         val response= ClassTableApi.service.getTermWeek(nowTerm.year,nowTerm.term)
         val nowWeek=getNowWeekByList(response)
         val allWeek=response.size
+        //保存数据
+        dataSave.saveTermData(response)
         return GetClassTableListData(nowTerm.year,nowTerm.term,nowWeek,allWeek.toString())
     }
-    private fun getNowWeekByList(list:List<ResponseWeekData>): String{
+    fun getNowWeekByList(list:List<ResponseWeekData>): String{
         val todayDate=LocalDate.now()
         for (e in list){
             val week=e.rq
