@@ -17,8 +17,8 @@ android {
         applicationId = "com.example.educationaladministrationsystem"
         minSdk = 26
         targetSdk = 36
-        versionCode = 28
-        versionName = "1.3.8"
+        versionCode = 29
+        versionName = "1.3.9"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -90,6 +90,10 @@ dependencies {
     // Required core library
     implementation("com.fleeksoft.ksoup:ksoup:0.2.6")
     implementation("com.fleeksoft.ksoup:ksoup-network:0.2.6")
+    //widget
+    implementation("androidx.glance:glance:1.2.0")
+    implementation("androidx.glance:glance-appwidget:1.2.0")
+    implementation("androidx.glance:glance-material3:1.2.0")
 
     implementation("androidx.core:core-ktx:1.10.1")
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.6.1")

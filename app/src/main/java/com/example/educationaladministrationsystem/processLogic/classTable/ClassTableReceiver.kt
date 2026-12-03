@@ -3,6 +3,7 @@ package com.example.educationaladministrationsystem.processLogic.classTable
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.util.Log
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -18,6 +19,7 @@ class ClassTableReceiver: BroadcastReceiver() {
                 val classPlace=intent?.getStringExtra("classPlace")?:""
                 context?.let {
                     //通知并寻找下一周
+                    Log.d("receive","onReceive:${className},${classPlace}")
                     ClassTableClock.createAndSendNotice(it,id,className,classPlace)
                     ClassTableClock.handleWeekDate(context)
                 }

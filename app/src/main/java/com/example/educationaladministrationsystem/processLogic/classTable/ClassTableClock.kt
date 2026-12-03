@@ -113,7 +113,9 @@ object ClassTableClock {
         }
         val next =candidates.minByOrNull { it.time.timeInMillis }?:return//找到最小
         callClock(context,next)
-
+        /**1796292900000
+         * 1796341500000
+         */1796348700000
     }
     private fun findNext(e: KbItem,dates: List<RqazcItem>): ClassTableNoticeData?{
         val weekDay=e.xqj?.toIntOrNull()?:return null
@@ -135,7 +137,8 @@ object ClassTableClock {
             //过期了
             return null
         }
-        val id=e.jgh?.substringAfterLast("-")?.toIntOrNull()?:return null
+//        val id=e.jgh?.substringAfterLast("-")?.toIntOrNull()?:return null
+        val id =67//上面可能会返回空,用这个
         val one= ClassTableNoticeData(id,e.kcmc?:"",e.cdmc?:"",dateStr,time)
         return one
     }
