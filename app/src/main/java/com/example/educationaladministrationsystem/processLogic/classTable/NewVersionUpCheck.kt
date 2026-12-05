@@ -7,7 +7,9 @@ import android.os.Build
 import android.util.Log
 import androidx.core.content.ContextCompat
 import androidx.core.content.edit
+import androidx.glance.appwidget.GlanceAppWidgetManager
 import com.example.educationaladministrationsystem.processLogic.DataSave
+import com.example.educationaladministrationsystem.processLogic.classTable.widget.ClassTableWidgetReceiver
 
 object NewVersionUpCheck {
     private fun getNowVersionCode(context: Context): Long{
@@ -82,5 +84,10 @@ object NewVersionUpCheck {
         }
         ClassTableClock.handleWeekDate(context)
         Log.d("newVersionUpCall","reRegisterSuccess")
+    }
+    suspend fun onRenderWidget(context: Context){
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM) {
+            val widgetPreviews = GlanceAppWidgetManager(context).setWidgetPreviews(ClassTableWidgetReceiver::class)
+        }
     }
 }

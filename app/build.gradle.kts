@@ -17,8 +17,8 @@ android {
         applicationId = "com.example.educationaladministrationsystem"
         minSdk = 26
         targetSdk = 36
-        versionCode = 29
-        versionName = "1.3.9"
+        versionCode = 30
+        versionName = "1.4.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -94,6 +94,8 @@ dependencies {
     implementation("androidx.glance:glance:1.2.0")
     implementation("androidx.glance:glance-appwidget:1.2.0")
     implementation("androidx.glance:glance-material3:1.2.0")
+    //worker
+    implementation("androidx.work:work-runtime-ktx:2.12.0")
 
     implementation("androidx.core:core-ktx:1.10.1")
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.6.1")
