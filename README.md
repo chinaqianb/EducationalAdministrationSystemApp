@@ -5,6 +5,12 @@
 ## 声明
 本软件使用的是[CC BY-NC-ND 4.0 许可证](https://creativecommons.org/licenses/by-nc-nd/4.0/legalcode.txt)\
 本软件仅供学习和交流,不得用于商业用途
+>[!WARNING]
+> 本软件支持的android版本为26-36\
+> android版本(?-26)的目前只支持 ![GitHub Release](https://img.shields.io/github/v/release/chinaqianb/EducationalAdministrationSystemApp?filter=1.3.8)及以下的版本\
+> 经测试,在android为15的版本上支持1.3.8 app版本,往上会显示安装失败
+
+
 ## 功能
  - 自动登录教务系统
  - 本地课表
