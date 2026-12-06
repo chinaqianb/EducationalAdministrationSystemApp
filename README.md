@@ -46,7 +46,9 @@
 在允许通知，启用提醒的设置打开情况先，且已经有提醒\
 会出现提醒下一节课的选项，点击关闭即可
 ### 每日课表小组件
-添加了每日课表的小组件,根据的手机品牌的方式打开
+添加了每日课表的小组件,需要手动打开\
+会显示当天要上的课程名称,时间和地点(本地课表中需要有数据)\
+![每日课表小组件](app/src/main/res/drawable/widget_example.png)
 ### 其他功能
 #### 个人头像与用户名称
 我的->设置->我的设置\
@@ -68,3 +70,4 @@
  - gif头像显示-coil-compose
  - 个人信息加密-AES/GCM +加盐哈希
  - markdown解析库-[multiplatform-markdown-renderer](https://github.com/mikepenz/multiplatform-markdown-renderer)
+ - widget小组件ui-glance
