@@ -159,7 +159,7 @@ object ClassTableClock {
             .setContentText(text)
             .setOngoing(false)//常住
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)//公开可见
-            .setPriority(NotificationCompat.PRIORITY_LOW)
+            .setPriority(NotificationCompat.PRIORITY_DEFAULT)
                 .setTimeoutAfter(TimeUnit.MINUTES.toMillis(25))//25分钟后删除
 //            .setTimeoutAfter(10000)
             .build()

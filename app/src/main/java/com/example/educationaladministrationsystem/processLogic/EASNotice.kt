@@ -10,7 +10,7 @@ object EASNotice {
     const val CHANNEL_ID = "eas_classTable_Notice_v2"
     fun createNoticeChannel(context: Context){
         if (Build.VERSION.SDK_INT>= Build.VERSION_CODES.O){
-            val import= NotificationManager.IMPORTANCE_LOW
+            val import= NotificationManager.IMPORTANCE_DEFAULT
             val channel= NotificationChannel(CHANNEL_ID,"教务系统课表",import)
                 .apply {
                     setSound(null, null)//没声音

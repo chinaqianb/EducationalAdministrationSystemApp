@@ -1,7 +1,6 @@
 package com.example.educationaladministrationsystem.processLogic.classTable.widget
 
 import android.content.Context
-import android.util.Log
 import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
@@ -10,7 +9,7 @@ import com.example.educationaladministrationsystem.processLogic.classTable.Class
 import com.example.educationaladministrationsystem.processLogic.classTable.KbItem
 import com.example.educationaladministrationsystem.processLogic.classTable.RqazcItem
 import com.example.educationaladministrationsystem.width.widget.ClassTableWidget
-import java.time.LocalDate
+import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import java.util.*
 import java.util.concurrent.TimeUnit
@@ -21,7 +20,7 @@ object EveryDayClassTable {
         "5-6" to "14:00-15:40",
         "7-8" to "16:00-17:40",
         "9-10" to "18:40-20:20")
-    data class EveryWeekClass(val weekName: String,val date: LocalDate,val weekNum: String)
+    data class EveryWeekClass(val weekName: String,val date: LocalDateTime,val weekNum: String)
     suspend fun getEveryDayClassList(context: Context): Pair<List<ClassTableWidget.ClassTableEveryData>?, EveryWeekClass?>{
         return matchList(context)
     }
@@ -45,15 +44,15 @@ object EveryDayClassTable {
         val tableData=getTableData(context)
         val weekData=getWeekData(context)
         if (nowWeek.isEmpty()||tableData.isEmpty()||weekData.isEmpty()){
-            Log.d("EveryDayClassTable","week null")
+
             return Pair(null,null)
         }
         val nowWeekTableData=tableData[nowWeek]?:return Pair(null,null)
-        Log.d("EveryDayClassTable","nowWeekTableData not null")
-        val now=LocalDate.now()
+
+        val now= LocalDateTime.now()
         val nowDate=now.format(DateTimeFormatter.ofPattern("yyyy-MM-dd"))
         val nowWeekDataDate=weekData.values.flatten().firstOrNull { e->e.rq==nowDate }?:return Pair(null,null)
-        Log.d("EveryDayClassTable","dataDate null")
+
         val list=mutableListOf<ClassTableWidget.ClassTableEveryData>()
          for (i in nowWeekTableData){
             if (i.xqj==nowWeekDataDate.xqj.toString()){
@@ -61,7 +60,7 @@ object EveryDayClassTable {
             }
          }
         val thisWeekData= EveryWeekClass(nowWeekDataDate.xqjmc?:"",now,nowWeek)
-        return Pair(list,thisWeekData)
+        return Pair(list.distinct(),thisWeekData)
     }
     fun addWidgetUpdateWorker(context: Context){
         val now = Calendar.getInstance()
