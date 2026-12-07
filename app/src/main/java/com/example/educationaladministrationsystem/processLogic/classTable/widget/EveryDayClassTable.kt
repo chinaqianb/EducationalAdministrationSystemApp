@@ -12,6 +12,7 @@ import com.example.educationaladministrationsystem.processLogic.classTable.Rqazc
 import com.example.educationaladministrationsystem.width.widget.ClassTableWidget
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
+import java.util.*
 import java.util.concurrent.TimeUnit
 
 object EveryDayClassTable {
@@ -63,10 +64,24 @@ object EveryDayClassTable {
         return Pair(list,thisWeekData)
     }
     fun addWidgetUpdateWorker(context: Context){
-        val res= PeriodicWorkRequestBuilder<ClassTableWidgetDailyUpdate>(1, TimeUnit.DAYS).build()
+        val now = Calendar.getInstance()
+        val nextMidnight = Calendar.getInstance().apply {
+            set(Calendar.HOUR_OF_DAY, 0)
+            set(Calendar.MINUTE, 0)
+            set(Calendar.SECOND, 0)
+            // 如果今天已经过了午夜，则从明天的午夜开始算
+            if (before(now)) {
+                add(Calendar.DAY_OF_MONTH, 1)
+            }
+        }
+        val initialDelay = nextMidnight.timeInMillis - now.timeInMillis
+        val res= PeriodicWorkRequestBuilder<ClassTableWidgetDailyUpdate>(
+            1, TimeUnit.DAYS,15, TimeUnit.MINUTES)
+            .setInitialDelay(initialDelay, TimeUnit.MILLISECONDS)
+            .build()
         WorkManager.getInstance(context).enqueueUniquePeriodicWork(
             "class_table_widget_update",
-            ExistingPeriodicWorkPolicy.KEEP,
+            ExistingPeriodicWorkPolicy.UPDATE,
             res
         )
     }

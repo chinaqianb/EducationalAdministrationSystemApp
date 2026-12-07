@@ -141,7 +141,6 @@ class SettingsViewModel(application: Application): AndroidViewModel(application)
         val isOnCheck=_isOnCheck.asStateFlow()
         private val appContext = application.applicationContext
         private val dataSave = DataSave(appContext)
-        // 不受 ViewModel 生命周期影响，卸载/重建也能跑完
 
 
 
