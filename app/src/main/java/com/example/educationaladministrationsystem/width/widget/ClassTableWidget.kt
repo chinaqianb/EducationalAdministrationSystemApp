@@ -39,10 +39,11 @@ class ClassTableWidget: GlanceAppWidget() {
     )
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         val data= try {
-
+            EveryDayClassTable.addWidgetUpdateWorker(context)//注册每日更新widget
             withContext(Dispatchers.IO) {
                 EveryDayClassTable.getEveryDayClassList(context)
             }
+
         }catch (e:Exception){
             Log.d("ClassTableWidget","${e.message}")
             Pair(null,null)

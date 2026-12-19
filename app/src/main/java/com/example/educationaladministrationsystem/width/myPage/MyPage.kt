@@ -1,6 +1,10 @@
 package com.example.educationaladministrationsystem.width.myPage
 
+import android.content.Context
+import android.graphics.RenderEffect
 import android.os.Build
+import android.util.Log
+import androidx.compose.animation.core.*
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -13,11 +17,14 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asComposeRenderEffect
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -31,6 +38,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.SubcomposeAsyncImage
 import coil.decode.ImageDecoderDecoder
 import coil.request.ImageRequest
+import com.example.educationaladministrationsystem.processLogic.egg.enchantment.EnchantmentItem
 import com.example.educationaladministrationsystem.processLogic.myPage.MyPageViewModel
 import com.example.educationaladministrationsystem.width.jumpRoutes.Routes
 import com.composables.icons.lucide.R.drawable as Lucide
@@ -41,11 +49,13 @@ class MyPage {
         val imageUri by viewModel.imageUri.collectAsState()
         val userName by viewModel.userName.collectAsState()
         val loading by viewModel.loading.collectAsState()
+        val context=LocalContext.current
         //viewModel.getSaveFromData()
         Column(Modifier.padding(paddingValues).fillMaxSize().background(Color(0xFFF6F6F6)),
             verticalArrangement = Arrangement.Top
         ){
-            UserInf(imageUri, userName,viewModel,loading)
+//            UserInf(imageUri, userName,viewModel,loading)
+            EnchantmentUserInf(context, imageUri, userName, viewModel, loading)
             Spacer(modifier = Modifier.height(5.dp))
             BottomList{str->onPage(str)}
 
@@ -99,6 +109,98 @@ class MyPage {
                 }
             }
         }
+    }
+    @Composable
+    private fun EnchantmentUserInf(context: Context, imageUri: String, userName: String, viewModel: MyPageViewModel, loading: Boolean){
+
+            //time
+            val infiniteTransition = rememberInfiniteTransition()
+            val time by infiniteTransition.animateFloat(
+                initialValue = 0f,
+                targetValue = 10f, // 时间范围可以设大一些
+                animationSpec = infiniteRepeatable(tween(10000, easing = LinearEasing))
+            )
+            val imageFile = viewModel.getImageFile(imageUri)
+            val image = remember(imageFile,context){
+                ImageRequest.Builder(context).data(imageFile)
+                    .apply {
+                        if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.P){
+                            decoderFactory(
+                                ImageDecoderDecoder.Factory()
+                            )
+                        }
+                    }
+                    .build()
+            }
+            val glint=remember(context){
+                EnchantmentItem.buildRender(context)
+            }
+//        val effect=remember(glint){
+//            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU&&glint!=null) {
+//
+//                RenderEffect.createRuntimeShaderEffect(
+//                    glint,"content"
+//                ).asComposeRenderEffect()
+//            }else null
+//        }
+            Box(modifier = UserInfModifier()) {
+                if (loading) {
+                    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        CircularProgressIndicator(modifier = Modifier.size(30.dp))//转圈动画
+                    }
+                } else {
+
+                    Row(
+                        modifier = Modifier.fillMaxSize(),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        if (viewModel.isImageFileExist(imageUri) && imageFile.exists()) {
+
+
+                            SubcomposeAsyncImage(
+                                model = image,
+                                contentDescription = "用户头像",
+                                loading = {
+                                    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                                        CircularProgressIndicator(modifier = Modifier.size(30.dp))//转圈动画
+                                    }
+                                },
+                                error = {
+                                    Box(modifier = Modifier.fillMaxSize()) {
+                                        Text("加载失败")
+                                    }
+                                },
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier.size(80.dp).clip(RoundedCornerShape(40.dp))
+                                    .graphicsLayer {
+                                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU&&glint != null){
+                                            glint.setFloatUniform("resolution", floatArrayOf(size.width,size.height))
+                                            glint.setFloatUniform("time",time)
+                                            renderEffect=RenderEffect.createRuntimeShaderEffect(
+                                                glint,"content"
+                                            ).asComposeRenderEffect()
+                                        }
+                                    }
+                            )
+                        } else {
+                            Log.d("myPage","render normal")
+                            Image(
+                                painter = painterResource(Lucide.lucide_ic_user),
+                                contentDescription = "默认头像",
+                                modifier = Modifier.size(80.dp).clip(RoundedCornerShape(40.dp)),
+                                contentScale = ContentScale.Crop
+                            )
+                        }
+                        Text(
+                            userName, fontSize = 20.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                }
+            }
+
     }
     @Composable
     private fun UserInfModifier(): Modifier{

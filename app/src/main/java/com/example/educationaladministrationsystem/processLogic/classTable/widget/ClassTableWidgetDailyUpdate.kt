@@ -6,10 +6,12 @@ import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import com.example.educationaladministrationsystem.width.widget.ClassTableWidget
 
-class ClassTableWidgetDailyUpdate(appContext: Context, params: WorkerParameters) : CoroutineWorker(appContext, params) {
+class ClassTableWidgetDailyUpdate(appContext: Context,params: WorkerParameters) : CoroutineWorker(appContext, params) {
     override suspend fun doWork(): Result {
         //更新widget
-        ClassTableWidget().updateAll(applicationContext)
+        ClassTableWidget().apply {
+            updateAll(applicationContext)
+        }
         return Result.success()
     }
 }
