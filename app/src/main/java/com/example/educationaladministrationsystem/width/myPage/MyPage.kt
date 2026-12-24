@@ -49,13 +49,17 @@ class MyPage {
         val imageUri by viewModel.imageUri.collectAsState()
         val userName by viewModel.userName.collectAsState()
         val loading by viewModel.loading.collectAsState()
+        val isEnchantmentOpen by viewModel.isEnchantmentOpen.collectAsState()
         val context=LocalContext.current
         //viewModel.getSaveFromData()
         Column(Modifier.padding(paddingValues).fillMaxSize().background(Color(0xFFF6F6F6)),
             verticalArrangement = Arrangement.Top
         ){
-//            UserInf(imageUri, userName,viewModel,loading)
-            EnchantmentUserInf(context, imageUri, userName, viewModel, loading)
+            if (isEnchantmentOpen){
+                EnchantmentUserInf(context, imageUri, userName, viewModel, loading)
+            }else{
+                UserInf(imageUri, userName,viewModel,loading)
+            }
             Spacer(modifier = Modifier.height(5.dp))
             BottomList{str->onPage(str)}
 
@@ -117,8 +121,8 @@ class MyPage {
             val infiniteTransition = rememberInfiniteTransition()
             val time by infiniteTransition.animateFloat(
                 initialValue = 0f,
-                targetValue = 10f, // 时间范围可以设大一些
-                animationSpec = infiniteRepeatable(tween(10000, easing = LinearEasing))
+                targetValue = 41.25f, // 时间范围可以设大一些
+                animationSpec = infiniteRepeatable(tween(41250, easing = LinearEasing))
             )
             val imageFile = viewModel.getImageFile(imageUri)
             val image = remember(imageFile,context){
@@ -220,6 +224,7 @@ class MyPage {
             LazyColumn(modifier = Modifier.fillMaxSize()){
                 val list =listOf(BottomListElement("设置",Lucide.lucide_ic_settings, Routes.MyPage.SETTING),
                     BottomListElement("课表",Lucide.lucide_ic_square_library, Routes.CLASS_TABLE),
+                    BottomListElement("使用帮助",Lucide.lucide_ic_circle_question_mark, Routes.MyPage.HELP),
                     BottomListElement("关于我们",Lucide.lucide_ic_user_star, Routes.MyPage.ABOUT_US),
                     )
 

@@ -16,6 +16,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.vectorResource
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.educationaladministrationsystem.processLogic.settings.SettingsViewModel
@@ -28,6 +31,7 @@ class MyPageSetting {
         val imageUri by viewModel.imageUri.collectAsState()
         val userName by viewModel.userName.collectAsState()
         val loading by viewModel.loading.collectAsState()
+        val isEnchantmentOpen by viewModel.isEnchantmentOpen.collectAsState()
         val launcher = rememberLauncherForActivityResult(
             contract = ActivityResultContracts.PickVisualMedia()
         ) { uri: Uri? ->
@@ -52,12 +56,12 @@ class MyPageSetting {
                     CircularProgressIndicator(modifier = Modifier.size(30.dp))//转圈动画
                 }
             }else{
-                PictureAndNameSetting(viewModel, onChoose,userName)
+                PictureAndNameSetting(viewModel, onChoose,userName,isEnchantmentOpen)
             }
         }
     }
     @Composable
-    private fun PictureAndNameSetting(viewModel: SettingsViewModel.MyPageSettingViewModel,onChoose:()-> Unit,userName: String){
+    private fun PictureAndNameSetting(viewModel: SettingsViewModel.MyPageSettingViewModel,onChoose:()-> Unit,userName: String,isEnchantmentOpen: Boolean){
         Settings().RenderSettingBoxItem("个人设置", content = {
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,verticalAlignment = Alignment.CenterVertically){
                 Text("更改个人头像")
@@ -65,6 +69,15 @@ class MyPageSetting {
                     Text("选择图片")
                     Icon(imageVector = ImageVector.vectorResource(Lucide.lucide_ic_images), contentDescription = "选择图片")
                 }
+            }
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,verticalAlignment = Alignment.CenterVertically){
+                Text(buildAnnotatedString {
+                    append("打开附魔光效 ")
+                    withStyle(style = SpanStyle(color = Color(0xFF6750A4))){append("beta")}
+                })
+                Switch(isEnchantmentOpen,
+                    onCheckedChange = {value->viewModel.changeEnchantment(value)}
+                )
             }
             TextField(value = userName,
                 onValueChange = {viewModel.changeUserName(it)},

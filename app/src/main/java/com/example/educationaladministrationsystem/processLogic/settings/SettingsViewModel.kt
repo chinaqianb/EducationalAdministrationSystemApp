@@ -588,6 +588,8 @@ class SettingsViewModel(application: Application): AndroidViewModel(application)
         val userName=_userName.asStateFlow()
         private val _loading =MutableStateFlow(false)
         val loading=_loading.asStateFlow()
+        private val _isEnchantmentOpen =MutableStateFlow(false)
+        val isEnchantmentOpen=_isEnchantmentOpen.asStateFlow()
         init {
             getSaveFromData()
         }
@@ -598,6 +600,7 @@ class SettingsViewModel(application: Application): AndroidViewModel(application)
                 val data=dataSave.read(dataSave.MY_PAGE_SETTING)
                 _imageUri.value=data["user_image"]?:""
                 val userName=data["user_name"]?:""
+                _isEnchantmentOpen.value=data["open_enchantment"]=="open"
                 if (userName.isEmpty()){
                     _userName.value="用户${UUID.randomUUID()}"
                 }else {
@@ -655,6 +658,16 @@ class SettingsViewModel(application: Application): AndroidViewModel(application)
         }
         fun changeUserName(value:String){
             _userName.value=value
+        }
+        fun changeEnchantment(value: Boolean){
+            if (value==_isEnchantmentOpen.value)return
+            viewModelScope.launch {
+                val dataSave= DataSave(application.applicationContext)
+                val old=dataSave.read(dataSave.MY_PAGE_SETTING)
+                val putKey=if (value)  "open" else "close"
+                dataSave.save(old+mapOf("open_enchantment" to putKey),dataSave.MY_PAGE_SETTING)
+                _isEnchantmentOpen.value=value
+            }
         }
     }
 }

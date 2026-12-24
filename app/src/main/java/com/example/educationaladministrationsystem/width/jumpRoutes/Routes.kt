@@ -8,6 +8,9 @@ object Routes{
         //my_page
         const val SETTING = "settings"
         const val ABOUT_US = "about_us"
+        const val HELP = "help"
+        const val HELP_PAGE = "help_page/{id}"
+        fun helpPage(id: Int): String="help_page/$id"
     }
     object Setting{
         //setting
