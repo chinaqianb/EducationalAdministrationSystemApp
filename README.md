@@ -77,3 +77,4 @@
  - 个人信息加密-AES/GCM +加盐哈希
  - markdown解析库-[multiplatform-markdown-renderer](https://github.com/mikepenz/multiplatform-markdown-renderer)
  - widget小组件ui-glance
+ - 附魔光效渲染-AGSL
