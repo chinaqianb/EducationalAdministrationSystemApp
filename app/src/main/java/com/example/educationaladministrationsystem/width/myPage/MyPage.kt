@@ -1,7 +1,6 @@
 package com.example.educationaladministrationsystem.width.myPage
 
 import android.content.Context
-import android.graphics.RenderEffect
 import android.os.Build
 import android.util.Log
 import androidx.compose.animation.core.*
@@ -23,8 +22,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.asComposeRenderEffect
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -39,6 +36,7 @@ import coil.compose.SubcomposeAsyncImage
 import coil.decode.ImageDecoderDecoder
 import coil.request.ImageRequest
 import com.example.educationaladministrationsystem.processLogic.egg.enchantment.EnchantmentItem
+import com.example.educationaladministrationsystem.processLogic.egg.enchantment.EnchantmentItem.renderLayer
 import com.example.educationaladministrationsystem.processLogic.myPage.MyPageViewModel
 import com.example.educationaladministrationsystem.width.jumpRoutes.Routes
 import com.composables.icons.lucide.R.drawable as Lucide
@@ -177,15 +175,7 @@ class MyPage {
                                 },
                                 contentScale = ContentScale.Crop,
                                 modifier = Modifier.size(80.dp).clip(RoundedCornerShape(40.dp))
-                                    .graphicsLayer {
-                                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU&&glint != null){
-                                            glint.setFloatUniform("resolution", floatArrayOf(size.width,size.height))
-                                            glint.setFloatUniform("time",time)
-                                            renderEffect=RenderEffect.createRuntimeShaderEffect(
-                                                glint,"content"
-                                            ).asComposeRenderEffect()
-                                        }
-                                    }
+                                    .renderLayer(glint, time)
                             )
                         } else {
                             Log.d("myPage","render normal")

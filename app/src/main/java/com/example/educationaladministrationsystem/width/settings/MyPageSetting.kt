@@ -1,9 +1,11 @@
 package com.example.educationaladministrationsystem.width.settings
 
+import android.content.Context
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.core.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
@@ -15,12 +17,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.educationaladministrationsystem.processLogic.egg.enchantment.EnchantmentItem
+import com.example.educationaladministrationsystem.processLogic.egg.enchantment.EnchantmentItem.renderLayer
 import com.example.educationaladministrationsystem.processLogic.settings.SettingsViewModel
 import com.composables.icons.lucide.R.drawable as Lucide
 
@@ -32,6 +38,7 @@ class MyPageSetting {
         val userName by viewModel.userName.collectAsState()
         val loading by viewModel.loading.collectAsState()
         val isEnchantmentOpen by viewModel.isEnchantmentOpen.collectAsState()
+        val context= LocalContext.current
         val launcher = rememberLauncherForActivityResult(
             contract = ActivityResultContracts.PickVisualMedia()
         ) { uri: Uri? ->
@@ -56,12 +63,12 @@ class MyPageSetting {
                     CircularProgressIndicator(modifier = Modifier.size(30.dp))//转圈动画
                 }
             }else{
-                PictureAndNameSetting(viewModel, onChoose,userName,isEnchantmentOpen)
+                PictureAndNameSetting(context,viewModel, onChoose,userName,isEnchantmentOpen)
             }
         }
     }
     @Composable
-    private fun PictureAndNameSetting(viewModel: SettingsViewModel.MyPageSettingViewModel,onChoose:()-> Unit,userName: String,isEnchantmentOpen: Boolean){
+    private fun PictureAndNameSetting(context: Context,viewModel: SettingsViewModel.MyPageSettingViewModel,onChoose:()-> Unit,userName: String,isEnchantmentOpen: Boolean){
         Settings().RenderSettingBoxItem("个人设置", content = {
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,verticalAlignment = Alignment.CenterVertically){
                 Text("更改个人头像")
@@ -70,14 +77,10 @@ class MyPageSetting {
                     Icon(imageVector = ImageVector.vectorResource(Lucide.lucide_ic_images), contentDescription = "选择图片")
                 }
             }
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,verticalAlignment = Alignment.CenterVertically){
-                Text(buildAnnotatedString {
-                    append("打开附魔光效 ")
-                    withStyle(style = SpanStyle(color = Color(0xFF6750A4))){append("beta")}
-                })
-                Switch(isEnchantmentOpen,
-                    onCheckedChange = {value->viewModel.changeEnchantment(value)}
-                )
+            if (isEnchantmentOpen){
+                RenderEnchantmentSetting(context,isEnchantmentOpen,{ viewModel.changeEnchantment(it)})
+            }else{
+                RenderNormalEnchantmentSetting(isEnchantmentOpen,{ viewModel.changeEnchantment(it)})
             }
             TextField(value = userName,
                 onValueChange = {viewModel.changeUserName(it)},
@@ -89,6 +92,43 @@ class MyPageSetting {
                 }
             )
         })
+    }
+    @Composable
+    private fun RenderNormalEnchantmentSetting(isOpen: Boolean,onHandle:(Boolean)-> Unit){
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,verticalAlignment = Alignment.CenterVertically){
+            Text(buildAnnotatedString {
+                append("打开附魔光效 ")
+                withStyle(style = SpanStyle(color = Color(0xFF6750A4))){append("beta")}
+            })
+            Switch(isOpen,
+                onCheckedChange = {value->onHandle(value)}
+            )
+        }
+    }
+    @Composable
+    private fun RenderEnchantmentSetting(context: Context, isOpen: Boolean, onHandle:(Boolean)-> Unit){
+        val infiniteTransition = rememberInfiniteTransition()
+        val time by infiniteTransition.animateFloat(
+            initialValue = 0f,
+            targetValue = 41.25f,
+            animationSpec = infiniteRepeatable(tween(41250, easing = LinearEasing))
+        )
+        val glint=remember(context){
+            EnchantmentItem.buildRender(context)
+        }
+//        val fontFamily= FontFamily(Font(R.font.mc))
+        Row(modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically){
+            Text(buildAnnotatedString {
+                append("打开附魔光效 ")
+//                withStyle(style = SpanStyle(fontFamily = fontFamily, fontSize = 12.sp)){append("Beta")}
+                withStyle(style = SpanStyle(color = Color(0xFF6750A4), fontSize = 12.sp)){append("Beta")}
+            }, modifier = Modifier.renderLayer(glint, time))
+            Switch(isOpen,
+                onCheckedChange = {value->onHandle(value)}
+            )
+        }
     }
     @Composable
     private fun chooseImage(viewModel: SettingsViewModel.MyPageSettingViewModel): () -> Unit{

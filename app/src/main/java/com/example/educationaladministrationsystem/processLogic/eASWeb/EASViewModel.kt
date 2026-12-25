@@ -21,6 +21,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import okhttp3.internal.toLongOrDefault
+import org.intellij.lang.annotations.Language
 
 class EASViewModel(application: Application): AndroidViewModel(application){
     private val _loading= MutableStateFlow(false)
@@ -172,6 +173,7 @@ class EASViewModel(application: Application): AndroidViewModel(application){
 
         return EasCookies(jsessionid.orEmpty(),route.orEmpty())
     }
+    @Language("JS")
     private fun injectJsWork(name: String,password: String): String{
         val js ="""
             (function () {

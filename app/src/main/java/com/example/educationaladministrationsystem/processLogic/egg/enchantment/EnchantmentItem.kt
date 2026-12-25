@@ -4,7 +4,12 @@ import android.content.Context
 import android.graphics.*
 import android.os.Build
 import android.util.Log
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.asComposeRenderEffect
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.unit.IntSize
 import com.example.educationaladministrationsystem.R
+import org.intellij.lang.annotations.Language
 
 object EnchantmentItem {
     private var glintBitmap: Bitmap?=null
@@ -16,6 +21,7 @@ object EnchantmentItem {
     /**
      * 更贴近原版的渲染
      */
+    @Language("AGSL")
     private fun initGlint(): String{
         return """
 uniform shader content;
@@ -65,9 +71,10 @@ half4 main(float2 coord) {
     /**
      * 贴近图片的渲染
      */
+    @Language("AGSL")
     private fun initGlintV2(): String{
         return """
-            uniform shader content;
+uniform shader content;
 uniform shader glintTexture;
 uniform float  time;
 uniform float  intensity;
@@ -135,4 +142,23 @@ half4 main(float2 coord) {
             return null
         }
     }
+    fun Modifier.renderLayer(glint: RuntimeShader?, time: Float): Modifier=graphicsLayer {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && glint != null) {
+            glint.setFloatUniform("resolution", floatArrayOf(size.width, size.height))
+            glint.setFloatUniform("time", time)
+            renderEffect = RenderEffect.createRuntimeShaderEffect(
+                glint, "content"
+            ).asComposeRenderEffect()
+        }
+    }
+    fun Modifier.renderLayer(glint: RuntimeShader?, time: Float,norSize: IntSize): Modifier=graphicsLayer {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && glint != null) {
+            glint.setFloatUniform("resolution", floatArrayOf(norSize.width.toFloat(), norSize.height.toFloat()))
+            glint.setFloatUniform("time", time)
+            renderEffect = RenderEffect.createRuntimeShaderEffect(
+                glint, "content"
+            ).asComposeRenderEffect()
+        }
+    }
+
 }

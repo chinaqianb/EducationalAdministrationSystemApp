@@ -40,7 +40,7 @@ class HelpMdFilePage {
                 CircularProgressIndicator(modifier = Modifier.size(30.dp))//转圈动画
             }
         }else{
-            Column(Modifier.padding(paddingValues).fillMaxSize().background(Color(0xFFF6F6F6))
+            Column(Modifier.padding(paddingValues).fillMaxSize().padding(10.dp).background(Color(0xFFF6F6F6))
                 .verticalScroll(rememberScrollState()),
 
             ){
